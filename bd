@@ -1,0 +1,65 @@
+CREATE DATABASE SistemaDocumentalDB;
+GO
+USE SistemaDocumentalDB;
+GO
+
+-- Catálogo para Tipo de Soporte (Empastado, Anillado, Suelto, etc.)
+CREATE TABLE Cat_TipoSoporte (
+    id_soporte INT IDENTITY(1,1) PRIMARY KEY,
+    descripcion VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Catálogo para Estado de Conservación (Bueno, Regular, Malo)
+CREATE TABLE Cat_EstadoConservacion (
+    id_estado INT IDENTITY(1,1) PRIMARY KEY,
+    descripcion VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Insertar los datos iniciales sugeridos por el documento
+INSERT INTO Cat_TipoSoporte (descripcion) VALUES ('Empastado'), ('Anillado'), ('Suelto');
+INSERT INTO Cat_EstadoConservacion (descripcion) VALUES ('Bueno'), ('Regular'), ('Malo');
+GO
+
+
+CREATE TABLE Documentos (
+    -- ID de Documento: Autonumérico (Identificador único del registro)
+    id_documento INT IDENTITY(1,1) PRIMARY KEY,
+    
+    -- Código de Serie: Alfanumérico (Clasificación según cuadro)
+    codigo_serie VARCHAR(50) NOT NULL,
+    
+    -- Título del Documento: Texto Libre (Nombre descriptivo del expediente o trámite)
+    titulo_documento VARCHAR(255) NOT NULL,
+    
+    -- Gestión: Año (YYYY) (Filtro primario de búsqueda temporal)
+    gestion INT NOT NULL CHECK (gestion BETWEEN 1900 AND 2100),
+    
+    -- Rango de Fechas: Periodo que abarca la documentación (Inicio/Fin)
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    
+    -- Número de Ejemplares: Entero (Control de duplicidad física)
+    numero_ejemplares INT NOT NULL DEFAULT 1 CHECK (numero_ejemplares >= 0),
+    
+    -- Cantidad de Fojas: Entero (Control de integridad)
+    cantidad_fojas INT NOT NULL CHECK (cantidad_fojas >= 0),
+    
+    -- Tipo de Soporte: Catálogo (Relación con la tabla maestra)
+    id_soporte INT NOT NULL,
+    
+    -- Estado de Conservación: Catálogo (Relación con la tabla maestra)
+    id_estado INT NOT NULL,
+    
+    -- Observaciones: Texto Largo (Notas sobre el estado o conclusión del trámite)
+    observaciones VARCHAR(MAX) NULL,
+
+    -- Restricciones de Llave Foránea (FK) para los Catálogos
+    CONSTRAINT FK_Documentos_Soporte FOREIGN KEY (id_soporte) 
+        REFERENCES Cat_TipoSoporte(id_soporte),
+    CONSTRAINT FK_Documentos_Estado FOREIGN KEY (id_estado) 
+        REFERENCES Cat_EstadoConservacion(id_estado),
+        
+    -- Validación lógica: La fecha de inicio no puede ser mayor a la fecha fin
+    CONSTRAINT CK_RangoFechas CHECK (fecha_inicio <= fecha_fin)
+);
+GO
